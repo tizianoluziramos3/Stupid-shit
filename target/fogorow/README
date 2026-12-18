@@ -1,0 +1,23 @@
+# Moto G24 / Moto G24 Power (fogorow)
+
+This LK target uses the MT6768 BSP and the fogorow memory map. It supports the
+Android boot v4 and vendor boot v4 layout in the storage boot path, including
+the generic ramdisk from `init_boot` when present and vendor bootconfig.
+
+Build on a Linux x86-64 host with GNU Make, Python 3 and the ARM toolchain.
+The default `fogorow_dsi` driver detects BOE ILI9883C and Dijing FT8057S panels
+by reading their DSI ID. The timing, GPIOs and initialization data are from
+the local p325a `UTAS34.82-106-3` firmware. The included MT6768 EMI MPU driver
+serves the platform; the external MPU HAL is optional if that BSP module is
+also available (`MTK_MPU_HAL_MODULE`).
+The standalone tree uses the LK text boot menu and logo renderer. Set
+`MTK_DROIDBOOT_SUPPORT=yes` only when the external DroidBoot code is integrated.
+
+`build-fogorow/lk-bin.img` contains the MediaTek image header and LK payload.
+`build-fogorow/lk.img` also includes the `lk_main_dtb` image, which can be
+selected with `LK_MAIN_DTB_IMAGE`. The FDT in `main_dtb_header.bin` matches
+the `lk_main_dtb` section in `UTAS34.82-106-3`. The stock partition embeds
+separate certificate records for LK and its DTB; those records do not
+authenticate a rebuilt payload. `lk-sign.img` is the signing tool's output;
+device acceptance depends on its provisioned trust chain.
+

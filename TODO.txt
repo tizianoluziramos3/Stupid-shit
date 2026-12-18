@@ -1,0 +1,2 @@
+Reverse engineer lk.img
+Get source code from platform/mt6768/lib/*

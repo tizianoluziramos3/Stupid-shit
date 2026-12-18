@@ -1,0 +1,64 @@
+
+name: Build Fogorow LK
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lk-build:
+    name: Build Little Kernel for fogorow
+    runs-on: ubuntu-24.04
+
+    container:
+      image: ubuntu:22.04
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          apt-get install -y \
+            git \
+            ca-certificates \
+            build-essential \
+            python3 \
+            perl \
+            bsdextrautils \
+            bc \
+            bison \
+            flex \
+            libssl-dev \
+            file \
+            zip \
+            unzip
+
+      - name: Checkout sources
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Build bootloader
+        run: make fogorow
+
+      - name: Upload bootloader
+        uses: actions/upload-artifact@v7
+        with:
+          name: fogorow-lk
+          path: |
+            build-fogorow/lk.img
+            build-fogorow/lk-sign.img
+            build-fogorow/lk-bin.img
+            build-fogorow/lk-no-mtk-header.bin
+            build-fogorow/lk
+            build-fogorow/logo.bin
+          if-no-files-found: error
+          retention-days: 30
