@@ -69,7 +69,9 @@ DEFINES += \
 CFLAGS += -mcpu=cortex-a9
 #CFLAGS += -mcpu=arm1136jf-s # compiler doesn't understand cortex yet
 HANDLED_CORE := true
-#CFLAGS += -mfpu=vfp -mfloat-abi=softfp
+# arch.c accesses FPEXC explicitly. Enable VFP there without changing the
+# calling convention or enabling compiler-generated VFP in the rest of LK.
+$(BUILDDIR)/$(LOCAL_DIR)/arch.Ao: private CFLAGS += -mfpu=vfpv3-d16 -mfloat-abi=softfp
 endif
 ifeq ($(ARM_CPU),arm1136j-s)
 DEFINES += \
