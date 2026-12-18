@@ -36,6 +36,8 @@ jobs:
             bison \
             flex \
             libssl-dev \
+            lib32stdc++6 \
+            lib32z1 \
             file \
             zip \
             unzip
@@ -45,6 +47,19 @@ jobs:
         with:
           submodules: recursive
           persist-credentials: false
+
+      - name: Prepare bundled build tools
+        run: |
+          chmod u+x dev/logo/tool/bmp_to_raw dev/logo/tool/zpipe scripts/mkimage
+          chmod u+x scripts/sign/SignTool.sh scripts/sign/SignTool scripts/sign/SignTool_2048
+          find gcc/bin gcc/libexec -type f -exec chmod u+x {} +
+
+          # A Windows checkout can store the assembler symlink as a text file.
+          assembler=gcc/arm-linux-androideabi/bin/as
+          assembler_target=../../bin/arm-linux-androideabi-as
+          if [ ! -L "$assembler" ] && [ "$(cat "$assembler")" = "$assembler_target" ]; then
+            ln -sf "$assembler_target" "$assembler"
+          fi
 
       - name: Build bootloader
         run: make fogorow
